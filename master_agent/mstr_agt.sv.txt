@@ -1,0 +1,33 @@
+class mstr_agt extends uvm_agent;
+	`uvm_component_utils(mstr_agt)
+
+	mstr_drv drv_h;
+	mstr_mon mon_h;
+	mstr_seqr seqr_h;
+	mstr_agt_cfg m_cfg;
+	
+	function new(string name="mstr_agt", uvm_component parent);
+		super.new(name,parent);
+	endfunction
+
+	function void build_phase(uvm_phase phase);
+		super.build_phase(phase);
+
+	if(!uvm_config_db#(mstr_agt_cfg)::get(this,"","mstr_agt_cfg",m_cfg))
+		`uvm_fatal("in mstr_agt","getting failed")
+
+	mon_h=mstr_mon::type_id::create("mon_h",this);
+
+	if(m_cfg.is_active==UVM_ACTIVE)
+	begin
+		drv_h=mstr_drv::type_id::create("drv_h",this);
+		seqr_h=mstr_seqr::type_id::create("seqr_h",this);
+	end
+	endfunction
+
+	function void connect_phase(uvm_phase phase);
+		if(m_cfg.is_active==UVM_ACTIVE)
+		drv_h.seq_item_port.connect(seqr_h.seq_item_export);
+	endfunction
+endclass
+

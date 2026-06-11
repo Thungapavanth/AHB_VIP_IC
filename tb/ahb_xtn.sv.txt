@@ -1,0 +1,53 @@
+class ahb_xtn extends uvm_sequence_item;
+	`uvm_object_utils(ahb_xtn)
+
+	function new(string name="ahb_xtn");
+		super.new(name);
+	endfunction
+	
+	    
+	rand bit [31:0]HADDR;
+	rand bit [31:0]HWDATA;
+	rand bit [31:0]HRDATA;
+ 	rand bit [2:0] HBURST;
+	rand bit [2:0] HSIZE;
+	rand bit [1:0] HTRANS;
+	rand bit       HWRITE;
+	rand bit       HRESP;
+	rand bit       HREADY;
+	rand bit [9:0] length;
+	rand bit [2:0] delay;
+
+	rand enum{okay, okay_with_wait_state, error} resp_slv;
+	
+	constraint valid_addr_range {HADDR inside {[0:200]};}     //constraints
+	constraint valid_data_size  {HSIZE inside {[0:2]};}
+	constraint valid_data  {HWDATA inside {[0:200]};}
+	constraint valid_write {HWRITE==1;}
+
+	constraint valid_addr_align {HSIZE==1 -> HADDR[0]==0;
+				     HSIZE==2 -> HADDR[1:0]==2'b00;}
+	constraint valid_length     {if(HBURST==0)  length==1;
+				else if(HBURST==2)  length==4;   //wrap4
+			        else if(HBURST==3)  length==4;   //incr4
+			        else if(HBURST==4)  length==8;   //wrap8
+			        else if(HBURST==5)  length==8;   //incr8
+			        else if(HBURST==6)  length==10;  //wrap16
+			        else if(HBURST==7)  length==10;} //incr16
+
+
+	function void do_print(uvm_printer printer);
+	//	super.do_print(printer);
+	//	$display("hello");
+		printer.print_field("HADDR",this.HADDR,32,UVM_DEC);
+		printer.print_field("HWDATA",this.HWDATA,32,UVM_DEC);
+		printer.print_field("HRDATA",this.HRDATA,32,UVM_DEC);
+		printer.print_field("HBURST",this.HBURST,3,UVM_DEC);
+		printer.print_field("HSIZE",this.HSIZE,3,UVM_DEC);
+		printer.print_field("HTRANS",this.HTRANS,2,UVM_DEC);
+		printer.print_field("HWRITE",this.HWRITE,1,UVM_DEC);
+		printer.print_field("HRESP",this.HRESP,1,UVM_DEC);
+		printer.print_field("HREADY",this.HREADY,1,UVM_DEC);
+	endfunction
+endclass
+

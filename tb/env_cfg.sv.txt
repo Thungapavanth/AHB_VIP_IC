@@ -1,0 +1,16 @@
+class env_cfg extends uvm_object;
+	`uvm_object_utils(env_cfg)
+
+	mstr_agt_cfg m_cfg[];
+	slv_agt_cfg s_cfg[];
+
+	int no_of_mstr_agt=1;
+	int no_of_slv_agt=1;
+	int has_mstr_agt=1;
+	int has_slv_agt=1;
+	
+	function new(string name="env_cfg");
+		super.new(name);
+	endfunction
+endclass
+

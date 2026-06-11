@@ -1,0 +1,12 @@
+class mstr_agt_cfg extends uvm_object;
+	`uvm_object_utils(mstr_agt_cfg)
+
+	uvm_active_passive_enum is_active=UVM_ACTIVE;
+	
+	function new(string name="mstr_agt_cfg");
+		super.new(name);
+	endfunction
+
+	virtual ahb_if vif;
+endclass
+

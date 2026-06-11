@@ -1,0 +1,34 @@
+class slv_agt extends uvm_agent;
+	`uvm_component_utils(slv_agt)
+
+	slv_drv drv_h;
+	slv_mon mon_h;
+	slv_seqr seqr_h;
+	slv_agt_cfg s_cfg;
+	
+	function new(string name="slv_agt", uvm_component parent);
+		super.new(name,parent);
+	endfunction
+
+	function void build_phase(uvm_phase phase);
+		super.build_phase(phase);
+
+	if(!uvm_config_db#(slv_agt_cfg)::get(this,"","slv_agt_cfg",s_cfg))
+		`uvm_fatal("in slv_agt","getting failed")
+
+	mon_h=slv_mon::type_id::create("mon_h",this);
+
+	if(s_cfg.is_active==UVM_ACTIVE)
+	begin
+		drv_h=slv_drv::type_id::create("drv_h",this);
+		seqr_h=slv_seqr::type_id::create("seqr_h",this);
+	end
+	endfunction
+	
+	function void connect_phase(uvm_phase phase);
+                if(s_cfg.is_active==UVM_ACTIVE)
+                drv_h.seq_item_port.connect(seqr_h.seq_item_export);
+        endfunction
+endclass
+
+

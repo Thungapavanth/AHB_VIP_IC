@@ -1,0 +1,29 @@
+class mstr_agt_top extends uvm_env;
+	`uvm_component_utils(mstr_agt_top)
+
+	env_cfg e_cfg;
+	mstr_agt_cfg m_cfg;
+	mstr_agt m_agt[];
+	
+	function new(string name="mstr_agt_top", uvm_component parent);
+		super.new(name,parent);
+	endfunction
+
+	function void build_phase(uvm_phase phase);
+		super.build_phase(phase);
+
+	if(!uvm_config_db#(env_cfg)::get(this,"","env_cfg",e_cfg))
+		`uvm_fatal("in_mstr_top","getting failed")
+	
+	if(e_cfg.has_mstr_agt)
+	begin
+		m_agt=new[e_cfg.no_of_mstr_agt];
+		foreach(m_agt[i])
+		begin
+		   uvm_config_db#(mstr_agt_cfg)::set(this,$sformatf("m_agt[%0d]*",i),"mstr_agt_cfg",e_cfg.m_cfg[i]);	
+                   m_agt[i]=mstr_agt::type_id::create($sformatf("m_agt[%0d]",i),this);	
+		end
+	end
+	endfunction
+endclass
+

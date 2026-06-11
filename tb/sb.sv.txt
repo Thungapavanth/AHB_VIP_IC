@@ -1,0 +1,112 @@
+class sb extends uvm_scoreboard;
+	`uvm_component_utils(sb)
+
+	uvm_tlm_analysis_fifo#(ahb_xtn) mstr_fifo;
+	uvm_tlm_analysis_fifo#(ahb_xtn) slv_fifo;
+
+	ahb_xtn mstr_xtn;
+	ahb_xtn slv_xtn;
+
+	ahb_xtn mstr_cov_data;
+	ahb_xtn slv_cov_data;
+
+	static int addr_same, addr_not_same;
+	static int wdata_same, wdata_not_same;
+	static int rdata_same, rdata_not_same;
+
+	covergroup mstr_covergroup;
+		option.per_instance=1;
+		Hwrite : coverpoint mstr_cov_data.HWRITE {bins hwrite={0,1};}
+		Hburst : coverpoint mstr_cov_data.HBURST {bins hburst={[0:7]};}
+		Htrans : coverpoint mstr_cov_data.HTRANS {bins htrans={2,3};}
+		Hsize  : coverpoint mstr_cov_data.HSIZE  {bins hsize={0,1,2};}
+		Haddr  : coverpoint mstr_cov_data.HADDR  {bins haddr={[0:200]};}
+		Hwdata : coverpoint mstr_cov_data.HWDATA {bins hwdata={[0:200]};}
+	endgroup
+
+	covergroup slv_covergroup;
+		option.per_instance=1;
+		Hrdata : coverpoint slv_cov_data.HRDATA {bins hrdata={[0:200]};}
+		Hresp  : coverpoint slv_cov_data.HRESP  {bins hresp={0,1};}
+		Hready : coverpoint slv_cov_data.HREADY {bins hready={0,1};}
+	endgroup		
+
+	function new(string name="sb", uvm_component parent);
+		super.new(name,parent);
+
+		mstr_fifo=new("mstr_fifo",this);
+		slv_fifo=new("slv_fifo",this);
+
+		mstr_covergroup=new();
+		slv_covergroup=new();
+	endfunction
+
+	task run_phase(uvm_phase phase);
+		forever
+		begin
+			mstr_fifo.get(mstr_xtn);
+		//	`uvm_info("mstr_trans",mstr_xtn.sprint, UVM_LOW)
+			mstr_cov_data=new mstr_xtn;
+			mstr_covergroup.sample();
+
+			slv_fifo.get(slv_xtn);
+		//	`uvm_info("slv_trans",slv_xtn.sprint, UVM_LOW)
+
+			slv_cov_data=new slv_xtn;
+			slv_covergroup.sample();
+
+			compare_data(mstr_xtn, slv_xtn);
+		end
+	endtask
+	
+	task compare_data(ahb_xtn mstr_xtn, ahb_xtn slv_xtn);
+		if(mstr_xtn.HADDR==slv_xtn.HADDR)
+		begin
+			addr_same++;
+			$display("same mstr_xtn.HADDR=%0d | slv_xtn.HADDR=%0d", mstr_xtn.HADDR,slv_xtn.HADDR);
+		end
+		else
+		begin
+			addr_not_same++;
+			$display("mismatch mstr_xtn.HADDR=%0d | slv_xtn.HADDR=%0d", mstr_xtn.HADDR,slv_xtn.HADDR);
+		end
+		
+	/*-----------------------------------------------------------------------------------------------------*/
+
+		if(mstr_xtn.HWRITE)
+		begin
+			if(mstr_xtn.HWDATA==slv_xtn.HWDATA)
+			begin
+				wdata_same++;
+				$display("same mstr_xtn.HWDATA=%0d | slv_xtn.HWDATA=%0d", mstr_xtn.HWDATA,slv_xtn.HWDATA);
+			end
+			else
+			begin
+				wdata_not_same++;
+				$display("mismatch mstr_xtn.HWDATA=%0d | slv_xtn.HWDATA=%0d", mstr_xtn.HWDATA,slv_xtn.HWDATA);
+			end
+		end
+		else
+		begin
+			if(mstr_xtn.HRDATA==slv_xtn.HRDATA)
+			begin
+				rdata_same++;
+				$display("same mstr_xtn.HRDATA=%0d | slv_xtn.HRDATA=%0d", mstr_xtn.HRDATA,slv_xtn.HRDATA);
+			end
+			else
+			begin
+				rdata_not_same++;
+				$display("mismatch mstr_xtn.HRDATA=%0d | slv_xtn.HRDATA=%0d", mstr_xtn.HRDATA,slv_xtn.HRDATA);
+			end
+		end
+	endtask
+
+	function void report_phase(uvm_phase phase);
+		$display("********************scoreboard report********************");
+		$display("addr_same : %0d | addr_not_same : %0d", addr_same, addr_not_same);
+		$display("wdata_same : %0d | wdata_not_same : %0d", wdata_same, wdata_not_same);
+		$display("rdata_same : %0d | rdata_not_same : %0d", rdata_same, rdata_not_same);
+	endfunction	
+
+endclass
+

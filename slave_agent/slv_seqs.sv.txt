@@ -1,0 +1,86 @@
+class slv_seqs extends uvm_sequence#(ahb_xtn);
+	`uvm_object_utils(slv_seqs)
+	bit [9:0]length;
+	
+	function new(string name="slv_seqs");
+		super.new(name);
+	endfunction
+endclass
+
+class okay extends slv_seqs;
+	`uvm_object_utils(okay)
+	
+	function new(string name="okay");
+		super.new(name);
+	endfunction
+	
+	task body();
+
+		req=ahb_xtn::type_id::create("req");
+
+		#60;
+	
+		if(!uvm_config_db#(bit[9:0])::get(null,get_full_name(),"length",length))
+		`uvm_fatal("in okay seqs","getting length failed!!")
+//$display("length %d",length);
+		repeat(length)
+		begin
+			start_item(req);
+			assert(req.randomize() with {resp_slv==0;});
+			finish_item(req);
+		end
+	endtask
+endclass
+
+class okay_with_wait_state extends slv_seqs;
+	`uvm_object_utils(okay_with_wait_state)
+	
+	function new(string name="okay_with_wait_state");
+		super.new(name);
+	endfunction
+	
+	task body();
+
+		req=ahb_xtn::type_id::create("req");
+
+		#60;
+	
+		if(!uvm_config_db#(bit[9:0])::get(null,get_full_name(),"length",length))
+		`uvm_fatal("in okay with wait seqs","getting length failed!!")
+
+		repeat(length)
+		begin
+			start_item(req);
+			assert(req.randomize() with {resp_slv==1;});
+			finish_item(req);
+		end
+	endtask
+endclass
+
+class error extends slv_seqs;
+	`uvm_object_utils(error)
+	
+	function new(string name="error");
+		super.new(name);
+	endfunction
+	
+	task body();
+
+		req=ahb_xtn::type_id::create("req");
+
+		#60;
+	
+		if(!uvm_config_db#(bit[9:0])::get(null,get_full_name(),"length",length))
+		`uvm_fatal("in error seqs","getting length failed!!")
+
+		repeat(length)
+		begin
+			start_item(req);
+			assert(req.randomize() with {resp_slv==2;});
+			finish_item(req);
+		end
+	endtask
+endclass
+
+
+

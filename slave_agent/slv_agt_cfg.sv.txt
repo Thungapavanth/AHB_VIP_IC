@@ -1,0 +1,13 @@
+class slv_agt_cfg extends uvm_object;
+	`uvm_object_utils(slv_agt_cfg)
+
+	uvm_active_passive_enum is_active=UVM_ACTIVE;
+	
+	function new(string name="slv_agt_cfg");
+		super.new(name);
+	endfunction
+
+	virtual ahb_if vif;
+endclass
+
+

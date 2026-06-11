@@ -1,0 +1,30 @@
+package ahb_pkg;
+	import uvm_pkg::*;
+	`include "uvm_macros.svh"
+
+	`include "mstr_agt_cfg.sv"
+	`include "slv_agt_cfg.sv"
+	`include "env_cfg.sv"
+
+	`include "ahb_xtn.sv"
+
+	`include "mstr_seqs.sv"
+	`include "mstr_seqr.sv"
+	`include "mstr_drv.sv"
+	`include "mstr_mon.sv"
+	`include "mstr_agt.sv"
+	`include "mstr_agt_top.sv"
+
+	`include "slv_seqs.sv"
+	`include "slv_seqr.sv"
+	`include "slv_drv.sv"
+	`include "slv_mon.sv"
+	`include "slv_agt.sv"
+	`include "slv_agt_top.sv"
+
+	`include "sb.sv"
+
+	`include "env.sv"
+	`include "ahb_test.sv"
+endpackage
+

@@ -1,0 +1,60 @@
+class slv_mon extends uvm_monitor;
+	`uvm_component_utils(slv_mon)
+	
+	virtual ahb_if.SLV_MON_MP vif;
+	slv_agt_cfg s_cfg;
+	uvm_analysis_port#(ahb_xtn) ap;
+	ahb_xtn req;
+
+	int slv_mon_cnt;
+
+	function new(string name="slv_mon", uvm_component parent);
+		super.new(name,parent);
+		ap=new("ap",this);
+		req=ahb_xtn::type_id::create("req");
+	endfunction
+
+	function void build_phase(uvm_phase phase);
+			if(!uvm_config_db#(slv_agt_cfg)::get(this,"","slv_agt_cfg",s_cfg))
+			`uvm_fatal("IN SLV MON", "getting failed")
+	endfunction
+
+	function void connect_phase(uvm_phase phase);
+		vif=s_cfg.vif;
+	endfunction
+
+	task run_phase(uvm_phase phase);
+		forever
+		begin
+			collect_data();
+		end
+	endtask
+
+	task collect_data();
+		wait(vif.slv_mon_cb.HREADY && (vif.slv_mon_cb.HTRANS==2'b10 || vif.slv_mon_cb.HTRANS==2'b11))   //ready
+			req.HADDR=vif.slv_mon_cb.HADDR;
+			req.HSIZE=vif.slv_mon_cb.HSIZE;
+			req.HBURST=vif.slv_mon_cb.HBURST;
+			req.HWRITE=vif.slv_mon_cb.HWRITE;
+			req.HTRANS=vif.slv_mon_cb.HTRANS;
+			req.HRESP=vif.slv_mon_cb.HRESP;
+			req.HREADY=vif.slv_mon_cb.HREADY;
+
+
+		@(vif.slv_mon_cb);
+		wait(vif.slv_mon_cb.HREADY)
+		if(vif.slv_mon_cb.HWRITE)
+			req.HWDATA=vif.slv_mon_cb.HWDATA;
+		else
+			req.HRDATA=vif.slv_mon_cb.HRDATA;
+
+		slv_mon_cnt++;
+                $display("Slave monitor count: %0d",slv_mon_cnt);
+
+	`uvm_info("slv_mon",req.sprint(),UVM_LOW)
+
+	ap.write(req);
+	endtask
+endclass
+
+
